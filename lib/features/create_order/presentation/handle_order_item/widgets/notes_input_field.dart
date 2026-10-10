@@ -5,12 +5,7 @@ import '../../../../../core/localization/app_localizations_ext.dart';
 import '../handle_order_item_provider.dart';
 
 class NotesInputField extends ConsumerStatefulWidget {
-  final bool isFirstItem;
-
-  const NotesInputField({
-    super.key,
-    this.isFirstItem = true,
-  });
+  const NotesInputField({super.key});
 
   @override
   ConsumerState<NotesInputField> createState() => _NotesInputFieldState();
@@ -37,9 +32,16 @@ class _NotesInputFieldState extends ConsumerState<NotesInputField> {
     ref.listen(handleOrderItemProvider.select((s) => s.notes), (prev, next) {
       final text = next ?? '';
       if (_controller.text != text) {
-        _controller.text = text;
+        _controller.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
       }
     });
+
+    final isFirstItem = ref.watch(
+      handleOrderItemProvider.select((s) => s.isFirstItem),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +107,7 @@ class _NotesInputFieldState extends ConsumerState<NotesInputField> {
                 );
           },
         ),
-        if (widget.isFirstItem) ...[
+        if (isFirstItem) ...[
           const SizedBox(height: 10),
           Consumer(
             builder: (context, ref, child) {

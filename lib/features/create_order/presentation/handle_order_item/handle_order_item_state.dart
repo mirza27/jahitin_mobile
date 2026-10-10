@@ -14,6 +14,7 @@ class HandleOrderItemState {
   final double? cost;
   final String? notes;
   final bool saveCustomerNotes;
+  final bool isFirstItem;
 
   final List<ClothesCategoryModel> categories;
   final List<ServiceTypeModel> serviceTypes;
@@ -30,6 +31,7 @@ class HandleOrderItemState {
     this.cost,
     this.notes,
     this.saveCustomerNotes = false,
+    this.isFirstItem = true,
     this.categories = const [],
     this.serviceTypes = const [],
   });
@@ -68,6 +70,7 @@ class HandleOrderItemState {
     double? Function()? cost,
     String? Function()? notes,
     bool? saveCustomerNotes,
+    bool? isFirstItem,
     List<ClothesCategoryModel>? categories,
     List<ServiceTypeModel>? serviceTypes,
   }) {
@@ -89,6 +92,7 @@ class HandleOrderItemState {
       cost: cost != null ? cost() : this.cost,
       notes: notes != null ? notes() : this.notes,
       saveCustomerNotes: saveCustomerNotes ?? this.saveCustomerNotes,
+      isFirstItem: isFirstItem ?? this.isFirstItem,
       categories: categories ?? this.categories,
       serviceTypes: serviceTypes ?? this.serviceTypes,
     );

@@ -3,6 +3,7 @@ import 'package:jahitin_mobile/core/models/clothes_category.dart';
 import 'package:jahitin_mobile/core/models/service_type.dart';
 import 'package:jahitin_mobile/features/create_order/model/create_order_item.dart';
 import '../../../../core/data/clothes_category_api.dart';
+import '../../../../core/data/customer_api.dart';
 import '../../../../core/data/order_api.dart';
 import '../../../../core/data/service_type_api.dart';
 import '../../../../core/services/storage_service.dart';
@@ -27,7 +28,8 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
     );
   }
 
-  /// Memuat daftar kategori pakaian & jenis layanan dari API (/category/list & /service/list)
+  /// Memuat daftar kategori pakaian & jenis layanan dari API (/category/list & /service/list),
+  /// serta mengambil notes pelanggan lama via nomor HP (/customer/phone-search).
   Future<void> loadCategoriesAndServices() async {
     state = state.copyWith(isLoadingOptions: true, optionsErrorMessage: null);
     try {
@@ -35,18 +37,37 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
       final token = await storage.getToken();
       final categoryApi = ref.read(clothesCategoryApiProvider);
       final serviceApi = ref.read(serviceTypeApiProvider);
+      final customerApi = ref.read(customerApiProvider);
+      final phoneNumber = state.customer?.phoneNumber;
 
       final results = await Future.wait([
         categoryApi.getCategories(token: token),
         serviceApi.getServiceTypes(token: token),
+        if (phoneNumber != null && phoneNumber.isNotEmpty)
+          customerApi
+              .searchCustomerByPhone(phoneNumber, token: token)
+              .catchError((_) => null)
+        else
+          Future.value(null),
       ]);
 
       final categories = results[0] as List<ClothesCategoryModel>;
       final services = results[1] as List<ServiceTypeModel>;
+      final customerData = results[2] as Map<String, dynamic>?;
+
+      String? customerNotes;
+      if (customerData != null && customerData['data'] is Map) {
+        final data = customerData['data'] as Map;
+        final notes = (data['Notes'] ?? data['notes']) as String?;
+        if (notes != null && notes.trim().isNotEmpty) {
+          customerNotes = notes.trim();
+        }
+      }
 
       state = state.copyWith(
         clothesCategories: categories,
         serviceTypes: services,
+        customerNotes: customerNotes,
         isLoadingOptions: false,
       );
     } catch (e) {
@@ -54,6 +75,33 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
         isLoadingOptions: false,
         optionsErrorMessage: e.toString(),
       );
+    }
+  }
+
+  /// Mengambil data notes customer berdasarkan nomor HP via API (/customer/phone-search)
+  Future<void> fetchCustomerNotesByPhone() async {
+    final phoneNumber = state.customer?.phoneNumber;
+    if (phoneNumber == null || phoneNumber.isEmpty) return;
+
+    try {
+      final storage = ref.read(storageServiceProvider);
+      final token = await storage.getToken();
+      final customerApi = ref.read(customerApiProvider);
+
+      final response = await customerApi.searchCustomerByPhone(
+        phoneNumber,
+        token: token,
+      );
+
+      if (response != null && response['data'] is Map) {
+        final data = response['data'] as Map;
+        final notes = (data['Notes'] ?? data['notes']) as String?;
+        if (notes != null && notes.trim().isNotEmpty) {
+          state = state.copyWith(customerNotes: notes.trim());
+        }
+      }
+    } catch (_) {
+      // Tidak melempar error agar tidak memblok flow pembuatan pesanan
     }
   }
 

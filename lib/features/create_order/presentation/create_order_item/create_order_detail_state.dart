@@ -18,6 +18,7 @@ class CreateOrderDetailState {
   final List<ServiceTypeModel> serviceTypes;
   final bool isLoadingOptions;
   final String? optionsErrorMessage;
+  final String? customerNotes;
 
   const CreateOrderDetailState({
     this.status = OrderDetailStatus.ready,
@@ -31,6 +32,7 @@ class CreateOrderDetailState {
     this.serviceTypes = const [],
     this.isLoadingOptions = false,
     this.optionsErrorMessage,
+    this.customerNotes,
   });
 
   double get totalCost =>
@@ -56,6 +58,8 @@ class CreateOrderDetailState {
     List<ServiceTypeModel>? serviceTypes,
     bool? isLoadingOptions,
     String? optionsErrorMessage,
+    String? customerNotes,
+    bool clearCustomerNotes = false,
   }) {
     return CreateOrderDetailState(
       status: status ?? this.status,
@@ -69,6 +73,9 @@ class CreateOrderDetailState {
       serviceTypes: serviceTypes ?? this.serviceTypes,
       isLoadingOptions: isLoadingOptions ?? this.isLoadingOptions,
       optionsErrorMessage: optionsErrorMessage ?? this.optionsErrorMessage,
+      customerNotes: clearCustomerNotes
+          ? null
+          : (customerNotes ?? this.customerNotes),
     );
   }
 }

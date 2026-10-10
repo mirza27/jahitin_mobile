@@ -50,6 +50,9 @@ class _CreateOrderDetailScreenState
       categories: state.clothesCategories,
       serviceTypes: state.serviceTypes,
       isFirstItem: isFirstItem,
+      initialCustomerNotes: isFirstItem && existingOrderItem == null
+          ? state.customerNotes
+          : null,
     );
 
     if (result != null) {

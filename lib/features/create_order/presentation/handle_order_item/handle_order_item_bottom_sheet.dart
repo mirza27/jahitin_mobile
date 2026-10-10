@@ -18,6 +18,7 @@ class HandleOrderItemBottomSheet extends ConsumerStatefulWidget {
   final List<ClothesCategoryModel> categories;
   final List<ServiceTypeModel> serviceTypes;
   final bool isFirstItem;
+  final String? initialCustomerNotes;
 
   const HandleOrderItemBottomSheet({
     super.key,
@@ -26,6 +27,7 @@ class HandleOrderItemBottomSheet extends ConsumerStatefulWidget {
     this.categories = const [],
     this.serviceTypes = const [],
     this.isFirstItem = true,
+    this.initialCustomerNotes,
   });
 
   static Future<CreateOrderItem?> show(
@@ -35,6 +37,7 @@ class HandleOrderItemBottomSheet extends ConsumerStatefulWidget {
     List<ClothesCategoryModel> categories = const [],
     List<ServiceTypeModel> serviceTypes = const [],
     bool isFirstItem = true,
+    String? initialCustomerNotes,
   }) {
     return showModalBottomSheet<CreateOrderItem>(
       context: context,
@@ -50,6 +53,7 @@ class HandleOrderItemBottomSheet extends ConsumerStatefulWidget {
           categories: categories,
           serviceTypes: serviceTypes,
           isFirstItem: isFirstItem,
+          initialCustomerNotes: initialCustomerNotes,
         ),
       ),
     );
@@ -73,6 +77,8 @@ class _HandleOrderItemBottomSheetState
             defaultRecipient: widget.defaultRecipientName,
             categories: widget.categories,
             serviceTypes: widget.serviceTypes,
+            isFirstItem: widget.isFirstItem,
+            initialCustomerNotes: widget.initialCustomerNotes,
           );
     });
   }
@@ -116,7 +122,7 @@ class _HandleOrderItemBottomSheetState
                   const SizedBox(height: 20),
                   const CostInputField(),
                   const SizedBox(height: 20),
-                  NotesInputField(isFirstItem: widget.isFirstItem),
+                  const NotesInputField(),
                   const SizedBox(height: 28),
                   _buildSubmitButton(context),
                 ],

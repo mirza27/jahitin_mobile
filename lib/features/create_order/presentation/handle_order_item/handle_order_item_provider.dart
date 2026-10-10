@@ -22,6 +22,8 @@ class HandleOrderItemNotifier
     required String defaultRecipient,
     List<ClothesCategoryModel> categories = const [],
     List<ServiceTypeModel> serviceTypes = const [],
+    bool isFirstItem = true,
+    String? initialCustomerNotes,
   }) {
     if (existingItem != null) {
       final isCustomService =
@@ -45,6 +47,7 @@ class HandleOrderItemNotifier
             : null,
         notes: existingItem.notes,
         saveCustomerNotes: existingItem.saveCustomerNotes,
+        isFirstItem: isFirstItem,
         categories: categories,
         serviceTypes: serviceTypes,
       );
@@ -53,6 +56,8 @@ class HandleOrderItemNotifier
         recipientName: defaultRecipient,
         categories: categories,
         serviceTypes: serviceTypes,
+        isFirstItem: isFirstItem,
+        notes: isFirstItem ? initialCustomerNotes : null,
       );
     }
   }
