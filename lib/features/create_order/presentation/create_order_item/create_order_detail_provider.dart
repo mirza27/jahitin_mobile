@@ -24,7 +24,6 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
       customer: step1State.selectedCustomer,
       deadline: step1State.deadline,
       orderItems: const [],
-      downPayment: 0,
     );
   }
 
@@ -78,33 +77,6 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
     }
   }
 
-  /// Mengambil data notes customer berdasarkan nomor HP via API (/customer/phone-search)
-  Future<void> fetchCustomerNotesByPhone() async {
-    final phoneNumber = state.customer?.phoneNumber;
-    if (phoneNumber == null || phoneNumber.isEmpty) return;
-
-    try {
-      final storage = ref.read(storageServiceProvider);
-      final token = await storage.getToken();
-      final customerApi = ref.read(customerApiProvider);
-
-      final response = await customerApi.searchCustomerByPhone(
-        phoneNumber,
-        token: token,
-      );
-
-      if (response != null && response['data'] is Map) {
-        final data = response['data'] as Map;
-        final notes = (data['Notes'] ?? data['notes']) as String?;
-        if (notes != null && notes.trim().isNotEmpty) {
-          state = state.copyWith(customerNotes: notes.trim());
-        }
-      }
-    } catch (_) {
-      // Tidak melempar error agar tidak memblok flow pembuatan pesanan
-    }
-  }
-
   void addOrderItem(CreateOrderItem orderItem) {
     state = state.copyWith(orderItems: [...state.orderItems, orderItem]);
   }
@@ -127,10 +99,6 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
     );
   }
 
-  void setDownPayment(double amount) {
-    state = state.copyWith(downPayment: amount);
-  }
-
   String _formatDateTimeWithOffset(DateTime dateTime) {
     final offset = dateTime.timeZoneOffset;
     final sign = offset.isNegative ? '-' : '+';
@@ -147,7 +115,7 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
     return '$year-$month-${day}T$hour:$minute:$second$sign$hours:$minutes';
   }
 
-  CreateOrderRequest buildCreateOrderRequest({bool isDraft = false}) {
+  CreateOrderRequest buildCreateOrderRequest() {
     final orderName = state.orderName.isNotEmpty
         ? state.orderName
         : (state.customer?.displayName ?? 'Pesanan Baru');
@@ -180,7 +148,7 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
     );
   }
 
-  Future<bool> submitOrder({bool isDraft = false}) async {
+  Future<bool> submitOrder() async {
     if (!state.canSubmit) return false;
 
     state = state.copyWith(
@@ -193,7 +161,7 @@ class CreateOrderDetailNotifier extends Notifier<CreateOrderDetailState> {
       final token = await storage.getToken();
       final orderApi = ref.read(orderApiProvider);
 
-      final request = buildCreateOrderRequest(isDraft: isDraft);
+      final request = buildCreateOrderRequest();
       final payload = request.toJson();
 
       await orderApi.createUserOrder(payload, token: token);
