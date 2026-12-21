@@ -41,7 +41,7 @@ Use this path to trace the feature from the first tap to authentication (or the 
 - Auto-login not running / goes straight to unauthenticated → `auth_provider.dart:28-47` (`StorageAuthType` value) + `splash_provider.dart:15`.
 - "Login" always fails → `auth_provider.dart:97-119` (stub) + `login_screen.dart:30-49`.
 - Email/password validation text / regex → `login_screen.dart:151-171` + `assets/translations/{en,id}.json`.
-- Session/user mapping issues → `auth_provider.dart:50-80` + `lib/core/models/user.dart:16-24` + `lib/core/services/api_service.dart:100-124`.
+- Session/user mapping issues → `auth_provider.dart:50-80` + `lib/core/models/user.dart:18-27` + `lib/core/services/api_service.dart:99-118`.
 - Loading-button spinner never appears → `login_screen.dart:62-67` (loading returns a different scaffold before the form) + `login_screen.dart:290-311`.
 
 ---
@@ -82,14 +82,14 @@ Gates the app behind authentication: on open it **restores the stored session or
 > Tapping **"Login"** validates the form and calls the currently stubbed login, which always fails after a short delay. A red snackbar appears reading **"Login is not connected to API yet"** (Indonesian: **"Login belum terhubung ke API"**); no loading indicator appears on the button itself because the loading state switches the whole page to a spinner first. There is no error banner or retry other than tapping **"Login"** again, and no link to registration on this screen.
 
 ### APIs Used
-All HTTP calls go through the static methods in `lib/core/services/api_service.dart`: base URL from `API_URL` in `.env` via `flutter_dotenv` (throws `ApiException` if missing, line 22), `Content-Type: application/json` for POST or `Authorization: Bearer <token>` for GET, 15-second timeout, and non-2xx responses throw `ApiException` with `body['message']`/`body['error']` or a fallback string. Each call uses the top-level `http` convenience functions (no persistent client to close). Response bodies are always `jsonDecode`d before the status check, so a non-JSON body raises `FormatException`. The provider layers here do **not** catch HTTP exceptions.
+All HTTP calls go through the static methods in `lib/core/services/api_service.dart`: base URL from `API_URL` in `.env` via `flutter_dotenv` (throws `ApiException` if missing, `api_service.dart:20`), `Content-Type: application/json` for POST or `Authorization: Bearer <token>` for GET, 15-second timeout, and non-2xx responses throw `ApiException` with `body['message']`/`body['error']` or a fallback string. Each call uses the top-level `http` convenience functions (no persistent client to close). Response bodies are always `jsonDecode`d before the status check, so a non-JSON body raises `FormatException`. The provider layers here do **not** catch HTTP exceptions.
 
 | API / Integration | Endpoint & method | Usage |
 |---|---|---|
-| `ApiService.userSession` | `GET /auth/session` (`api_service.dart:100`) | Called by `checkSession` (`auth_provider.dart:58`) and `getUserData` (`auth_provider.dart:76`) with `Authorization: Bearer <stored token>`. Consumes `result['data']` → `User.fromJson` (`userId`, `name`, `username`, `email`, `phone`, `userType`). Non-2xx throws `ApiException`; **not caught** by `checkSession`/`initialize`, leaving state stuck at `loading`. |
+| `ApiService.userSession` | `GET /auth/session` (`api_service.dart:99`) | Called by `checkSession` (`auth_provider.dart:58`) and `getUserData` (`auth_provider.dart:76`) with `Authorization: Bearer <stored token>`. Consumes `result['data']` → `User.fromJson` (`userId`, `name`, `username`, `email`, `phone`, `userType`). Non-2xx throws `ApiException`; **not caught** by `checkSession`/`initialize`, leaving state stuck at `loading`. |
 | `ApiService.loginLocal` | `POST /auth/login/local` (`api_service.dart:50`), body `{"device_id": "<id>"}` | Called by `loginLocal` (`auth_provider.dart:86`) with the stored device ID; reads `result['data']['token']` and persists it via `storage.setToken` (`auth_provider.dart:89`). Throws `ApiException` on failure; not caught. |
 | `ApiService.loginAccount` | `POST /auth/login/account` (`api_service.dart:74`), body `{"email", "password"}` | **Dead/unused stub.** Exists in `ApiService` but is never called; `AuthNotifier.loginAccount` just delays and returns `false`. |
-| Device/local storage (`StorageService`, `FlutterSecureStorage`) | Keys from `lib/core/constants/storage_keys.dart` | Reads `auth_type` (`auth_provider.dart:28`), `token` (`auth_provider.dart:54, `75`), `device_id` (`auth_provider.dart:84`); writes `token` (`auth_provider.dart:89`). All local, no permission prompt. |
+| Device/local storage (`StorageService`, `FlutterSecureStorage`) | Keys from `lib/core/constants/storage_keys.dart` | Reads `auth_type` (`auth_provider.dart:28`), `token` (`auth_provider.dart:54`, `74`), `device_id` (`auth_provider.dart:84`); writes `token` (`auth_provider.dart:89`). All local, no permission prompt. |
 
 Note: the `APP_DEBUG` env flag is read (`auth_provider.dart:18`) but its only action (`storage.clearAllData()`) is commented out (line 22).
 
